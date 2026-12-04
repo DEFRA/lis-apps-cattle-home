@@ -522,4 +522,27 @@ describe('holdingDetailsController (back office)', () => {
     // Assert
     expect(statusCode).toBe(statusCodes.notFound)
   })
+
+  test('it shows the generic error page naming Holding details for the back office', async () => {
+    // Arrange
+    const user = createUser()
+    mocks.getHoldingDetails.mockRejectedValueOnce(
+      Object.assign(new Error('Request failed - 503'), {
+        statusCode: statusCodes.serviceUnavailable
+      })
+    )
+
+    // Act
+    const { statusCode, result } = await server.inject({
+      method: 'GET',
+      url: '/holdings/22/001/0001/cattle',
+      auth: spokeAuth(user, 'back-office')
+    })
+
+    // Assert
+    expect(statusCode).toBe(statusCodes.serviceUnavailable)
+    expect(result).toEqual(
+      expect.stringContaining('Holding details are currently unavailable.')
+    )
+  })
 })

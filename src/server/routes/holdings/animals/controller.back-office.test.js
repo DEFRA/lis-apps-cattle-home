@@ -358,4 +358,29 @@ describe('animalsOnHoldingController (back office)', () => {
     )
     expect(second.result).not.toEqual(expect.stringContaining('referrer='))
   })
+
+  test('it shows the generic error page naming Cattle on this holding when the back-office list cannot load', async () => {
+    // Arrange
+    const user = createUser()
+    mocks.getCattleForCph.mockRejectedValueOnce(
+      Object.assign(new Error('Request failed - 503'), {
+        statusCode: statusCodes.serviceUnavailable
+      })
+    )
+
+    // Act
+    const { statusCode, result } = await server.inject({
+      method: 'GET',
+      url: '/holdings/22/001/0001/cattle/animals',
+      auth: spokeAuth(user, 'back-office')
+    })
+
+    // Assert
+    expect(statusCode).toBe(statusCodes.serviceUnavailable)
+    expect(result).toEqual(
+      expect.stringContaining(
+        'Cattle on this holding are currently unavailable.'
+      )
+    )
+  })
 })
