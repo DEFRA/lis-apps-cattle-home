@@ -1,5 +1,6 @@
 /** @import { Request, ResponseToolkit, Server } from '@hapi/hapi' */
 import Boom from '@hapi/boom'
+import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 import {
   PERMISSIONS,
   hasPermission
@@ -64,24 +65,36 @@ export const holdings = {
         ]
       }
 
+      // The holding path serves holding details in back office and the
+      // cattle list in front office, so its context follows the hub.
       server.route([
-        {
-          method: 'GET',
-          path: '/holdings/{cph*3}/cattle',
-          handler: (request, h) =>
+        ...withErrorContext(
+          (request) =>
             isFromBackOffice(request)
-              ? holdingDetailsController.handler(request, h)
-              : animalsOnHoldingController.handler(request, h),
-          options: holdingPage
-        },
-        {
-          method: 'GET',
-          path: '/holdings/{cph*3}/cattle/animals',
-          ...animalsOnHoldingController,
-          options: {
-            pre: [...holdingPage.pre, { method: demandBackOffice }]
+              ? 'Holding details'
+              : 'Cattle on this holding',
+          [
+            {
+              method: 'GET',
+              path: '/holdings/{cph*3}/cattle',
+              handler: (request, h) =>
+                isFromBackOffice(request)
+                  ? holdingDetailsController.handler(request, h)
+                  : animalsOnHoldingController.handler(request, h),
+              options: holdingPage
+            }
+          ]
+        ),
+        ...withErrorContext('Cattle on this holding', [
+          {
+            method: 'GET',
+            path: '/holdings/{cph*3}/cattle/animals',
+            ...animalsOnHoldingController,
+            options: {
+              pre: [...holdingPage.pre, { method: demandBackOffice }]
+            }
           }
-        }
+        ])
       ])
     }
   }

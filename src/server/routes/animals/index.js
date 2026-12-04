@@ -1,4 +1,5 @@
 /** @import { Server } from '@hapi/hapi' */
+import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 
 import { animalAccess } from './access.js'
 import { cattleDetailsController } from './controller.js'
@@ -12,14 +13,16 @@ export const animals = {
      * @param {Server} server - the Hapi server
      */
     register(server) {
-      server.route([
-        {
-          method: 'GET',
-          path: '/animals/cattle/{earTag}',
-          ...cattleDetailsController,
-          options: animalAccess
-        }
-      ])
+      server.route(
+        withErrorContext('Cattle details', [
+          {
+            method: 'GET',
+            path: '/animals/cattle/{earTag}',
+            ...cattleDetailsController,
+            options: animalAccess
+          }
+        ])
+      )
     }
   }
 }

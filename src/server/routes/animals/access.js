@@ -5,7 +5,8 @@ import { audit } from '@defra/cdp-auditing'
 import { logger } from '@defra/lis-hubs-infra-core'
 import {
   hasPermission,
-  PERMISSIONS
+  PERMISSIONS,
+  refusePermission
 } from '@defra/lis-hubs-infra-access/authorization'
 
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
@@ -14,11 +15,11 @@ import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-clien
 
 /**
  * Fetches the animal and allows the request when the user may read cattle on
- * the animal's current holding. Not found rather than forbidden, so an
- * animal's existence isn't confirmed to someone not entitled to it. Access
- * via one of the animal's previous holdings waits on a CADS location history
- * endpoint. Each decision goes to the CDP audit stream and to the application
- * log.
+ * the animal's current holding. Forbidden for an animal that exists but the
+ * user may not read, not found for one that does not exist. Access via one of
+ * the animal's previous holdings waits on a CADS location history endpoint.
+ * Each decision goes to the CDP audit stream; a grant is logged at info, a
+ * refusal at warn by refusePermission.
  *
  * @param {Request} request
  * @returns {Promise<CattleDetails>} the cattle record, for the handler
@@ -42,13 +43,13 @@ async function demandAnimalAccess(request) {
   const outcome = granted ? 'granted' : 'denied'
 
   audit({ event: 'animal-access', outcome, earTag, cph, user: user.sub })
-  logger.info({ earTag, outcome }, `Animal access ${outcome}`)
 
   if (granted) {
+    logger.info({ earTag, outcome }, `Animal access ${outcome}`)
     return record
   }
 
-  throw Boom.notFound()
+  throw refusePermission(request)
 }
 
 // Only a user granted cattle read on the animal's current holding may view it.

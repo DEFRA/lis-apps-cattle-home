@@ -9,6 +9,7 @@ import {
 } from 'vitest'
 import { audit } from '@defra/cdp-auditing'
 import { logger } from '@defra/lis-hubs-infra-core'
+import { refusePermission } from '@defra/lis-hubs-infra-access/authorization'
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
 
 import { spokeAuth } from '#test-helpers/spoke-auth.js'
@@ -17,6 +18,13 @@ import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-clien
 
 vi.mock('#server/services/cattle-home-be4fe-client.js')
 vi.mock('@defra/cdp-auditing')
+vi.mock(
+  '@defra/lis-hubs-infra-access/authorization',
+  async (importOriginal) => {
+    const actual = await importOriginal()
+    return { ...actual, refusePermission: vi.fn(actual.refusePermission) }
+  }
+)
 
 const logInfo = vi.fn()
 vi.spyOn(logger, 'info', 'get').mockReturnValue(logInfo)
@@ -24,7 +32,8 @@ vi.spyOn(logger, 'info', 'get').mockReturnValue(logInfo)
 const mocks = {
   getCattleDetails: vi.mocked(cattleHomeBe4FeClient.getCattleDetails),
   audit: vi.mocked(audit),
-  logInfo
+  logInfo,
+  refusePermission: vi.mocked(refusePermission)
 }
 
 const record = {
@@ -114,7 +123,7 @@ describe('animal access', () => {
     )
   })
 
-  test("it returns not found, and audits and logs the denial, when the user may not read the animal's holding", async () => {
+  test("it answers 403, audits the denial and logs a warning when the user may not read the animal's holding", async () => {
     // Arrange
     const user = createUser(['22/002/0002'])
     mocks.getCattleDetails.mockResolvedValue(record)
@@ -127,7 +136,7 @@ describe('animal access', () => {
     })
 
     // Assert
-    expect(statusCode).toBe(statusCodes.notFound)
+    expect(statusCode).toBe(statusCodes.forbidden)
     expect(mocks.audit).toHaveBeenCalledWith({
       event: 'animal-access',
       outcome: 'denied',
@@ -135,13 +144,17 @@ describe('animal access', () => {
       cph: '22/001/0001',
       user: 'test-user'
     })
-    expect(mocks.logInfo).toHaveBeenCalledWith(
-      { earTag: 'UK200000000001', outcome: 'denied' },
+    expect(mocks.refusePermission).toHaveBeenCalledOnce()
+    expect(mocks.refusePermission).toHaveBeenCalledWith(
+      expect.objectContaining({ path: '/animals/cattle/UK200000000001' })
+    )
+    expect(mocks.logInfo).not.toHaveBeenCalledWith(
+      expect.anything(),
       'Animal access denied'
     )
   })
 
-  test('it returns not found, and audits the denial, when the animal record has no holding', async () => {
+  test('it answers 403 and audits the denial when the animal record has no holding', async () => {
     // Arrange
     const user = createUser('*')
     mocks.getCattleDetails.mockResolvedValue({
@@ -163,7 +176,7 @@ describe('animal access', () => {
     })
 
     // Assert
-    expect(statusCode).toBe(statusCodes.notFound)
+    expect(statusCode).toBe(statusCodes.forbidden)
     expect(mocks.audit).toHaveBeenCalledWith({
       event: 'animal-access',
       outcome: 'denied',
@@ -192,5 +205,22 @@ describe('animal access', () => {
     // Assert
     expect(statusCode).toBe(statusCodes.notFound)
     expect(mocks.audit).not.toHaveBeenCalled()
+  })
+
+  test('it logs granted access at info only', async () => {
+    // Arrange
+    const user = createUser(['22/001/0001'])
+    mocks.getCattleDetails.mockResolvedValue(record)
+
+    // Act
+    await server.inject({
+      method: 'GET',
+      url: '/animals/cattle/UK200000000001',
+      auth: spokeAuth(user)
+    })
+
+    // Assert
+    expect(mocks.logInfo).toHaveBeenCalledOnce()
+    expect(mocks.refusePermission).not.toHaveBeenCalled()
   })
 })

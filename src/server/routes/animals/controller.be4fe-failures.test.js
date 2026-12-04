@@ -191,4 +191,28 @@ describe('cattleDetailsController when the BE4FE fails', () => {
       expect(response.result).toEqual(expect.stringContaining(pageTitle))
     }
   )
+
+  test('it shows the generic error page naming Cattle details when the animal cannot load', async () => {
+    // Arrange
+    const user = createUser()
+    mocks.getCattleDetails.mockRejectedValueOnce(
+      Object.assign(new Error('Request failed - 503'), {
+        statusCode: statusCodes.serviceUnavailable
+      })
+    )
+
+    // Act
+    const { statusCode, result } = await server.inject({
+      method: 'GET',
+      url: '/animals/cattle/UK200000000001',
+      auth: spokeAuth(user),
+      headers: fromAnimalsOnHolding()
+    })
+
+    // Assert
+    expect(statusCode).toBe(statusCodes.serviceUnavailable)
+    expect(result).toEqual(
+      expect.stringContaining('Cattle details are currently unavailable.')
+    )
+  })
 })
