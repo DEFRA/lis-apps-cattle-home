@@ -28,7 +28,7 @@ function createUser() {
       {
         role: 'lis-role-cattle-read',
         cphs: '*',
-        permissions: ['lis-perm-cattle-read']
+        permissions: ['lis-perm-cattle-read', 'lis-perm-cattle-home-read']
       }
     ],
     serviceId: 'test-service'

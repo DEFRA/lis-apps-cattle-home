@@ -42,7 +42,7 @@ function createUser(cphs) {
       {
         role: 'lis-role-cattle-read',
         cphs,
-        permissions: ['lis-perm-cattle-read']
+        permissions: ['lis-perm-cattle-read', 'lis-perm-cattle-home-read']
       }
     ],
     serviceId: 'test-service'
@@ -95,6 +95,34 @@ describe('holdings CPH access', () => {
     expect(statusCode).toBe(statusCodes.notFound)
     expect(cattleHomeBe4FeClient.getHoldingDetails).not.toHaveBeenCalled()
   })
+
+  test.each(['front-office', 'back-office'])(
+    'it returns forbidden from the %s hub when the user has species-level cattle read only',
+    async (hub) => {
+      // Arrange
+      const user = {
+        ...createUser(['22/001/0001']),
+        statements: [
+          {
+            role: 'lis-role-cattle-read',
+            cphs: ['22/001/0001'],
+            permissions: ['lis-perm-cattle-read']
+          }
+        ]
+      }
+
+      // Act
+      const { statusCode } = await server.inject({
+        method: 'GET',
+        url: '/holdings/22/001/0001/cattle',
+        auth: spokeAuth(user, hub)
+      })
+
+      // Assert
+      expect(statusCode).toBe(statusCodes.forbidden)
+      expect(cattleHomeBe4FeClient.getHoldingDetails).not.toHaveBeenCalled()
+    }
+  )
 
   test('it shows animals on holding for a back-office user granted the CPH', async () => {
     // Arrange

@@ -1,5 +1,3 @@
-export const moduleAccess = {
-  species: 'cattle',
-  scope: 'species',
-  minLevel: 'read'
-}
+import { PERMISSIONS } from '@defra/lis-hubs-infra-access/authorization'
+
+export const permission = PERMISSIONS.cattleHomeRead
