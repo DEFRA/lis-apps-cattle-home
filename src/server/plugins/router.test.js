@@ -16,7 +16,10 @@ vi.mock('@defra/lis-hubs-infra-access/authentication', () => ({
 }))
 vi.mock('@defra/lis-hubs-infra-access/authorization', () => ({
   demandPermission: vi.fn(() => vi.fn()),
-  PERMISSIONS: { cattleRead: 'lis-perm-cattle-read' }
+  PERMISSIONS: {
+    cattleRead: 'lis-perm-cattle-read',
+    cattleHomeRead: 'lis-perm-cattle-home-read'
+  }
 }))
 
 describe('#router', () => {
@@ -30,9 +33,17 @@ describe('#router', () => {
     expect(createSpokeAuth).toHaveBeenCalledWith(
       expect.objectContaining({
         spokeId: 'cattle-home',
-        moduleAccess: expect.objectContaining({ species: 'cattle' })
+        permission: 'lis-perm-cattle-home-read'
       })
     )
+    expect(Object.keys(createSpokeAuth.mock.calls[0][0]).sort()).toEqual([
+      'audience',
+      'hubOrigins',
+      'permission',
+      'port',
+      'secret',
+      'spokeId'
+    ])
     expect(server.register).toHaveBeenNthCalledWith(1, [inert, spokeAuthPlugin])
     expect(server.register.mock.calls[1][0]).toHaveLength(3)
   })
