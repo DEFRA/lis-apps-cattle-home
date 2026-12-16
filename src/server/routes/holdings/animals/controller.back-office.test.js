@@ -147,6 +147,31 @@ describe('animalsOnHoldingController (back office)', () => {
     )
   })
 
+  test('it keeps the result count beside the page links for a back-office user', async () => {
+    // Arrange
+    const user = createUser()
+    mocks.getCattleForCph.mockResolvedValue(
+      page([animal], { totalItems: 34, totalPages: 2 })
+    )
+
+    // Act
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/holdings/22/001/0001/cattle/animals',
+      auth: spokeAuth(user, 'back-office')
+    })
+
+    // Assert
+    expect(result).toEqual(
+      expect.stringContaining(
+        'govuk-grid-column-one-third govuk-!-text-align-right'
+      )
+    )
+    expect(result.indexOf('Showing 1 to 25 of 34<')).toBeGreaterThan(
+      result.indexOf('govuk-pagination')
+    )
+  })
+
   test('it shows "N/A", styled as an error, for missing animal fields on back office', async () => {
     // Arrange
     const user = createUser()
@@ -223,6 +248,49 @@ describe('animalsOnHoldingController (back office)', () => {
     )
     expect(result).not.toEqual(expect.stringContaining('registered cattle'))
     expect(result).not.toEqual(expect.stringContaining('govuk-table__body'))
+  })
+
+  test('it shows no download button for a back-office user', async () => {
+    // Arrange
+    const user = createUser()
+    mocks.getCattleForCph.mockResolvedValue(
+      page([animal], { totalItems: 34, totalPages: 2 })
+    )
+
+    // Act
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/holdings/22/001/0001/cattle/animals',
+      auth: spokeAuth(user, 'back-office')
+    })
+
+    // Assert
+    expect(result).not.toEqual(
+      expect.stringContaining('Download cattle history')
+    )
+    expect(result).not.toEqual(expect.stringContaining('cattle/download'))
+  })
+
+  test('it shows no download button for a back-office user on a holding with no animals', async () => {
+    // Arrange
+    const user = createUser()
+    mocks.getCattleForCph.mockResolvedValue(page([]))
+
+    // Act
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/holdings/22/095/0095/cattle/animals',
+      auth: spokeAuth(user, 'back-office')
+    })
+
+    // Assert
+    expect(result).not.toEqual(
+      expect.stringContaining('Download cattle history')
+    )
+    expect(result).not.toEqual(
+      expect.stringContaining('Download a list of cattle on your holding')
+    )
+    expect(result).not.toEqual(expect.stringContaining('cattle/download'))
   })
 
   test('it counts the matching records for a back-office search', async () => {

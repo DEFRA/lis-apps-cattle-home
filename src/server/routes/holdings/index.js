@@ -3,7 +3,8 @@ import Boom from '@hapi/boom'
 import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 import {
   PERMISSIONS,
-  hasPermission
+  hasPermission,
+  refusePermission
 } from '@defra/lis-hubs-infra-access/authorization'
 
 import { holdingDetailsController } from './details/controller.js'
@@ -14,7 +15,8 @@ import { createListReferrer } from './list-referrer.js'
 /**
  * @param {Request} request
  * @param {ResponseToolkit} h
- * @returns {symbol | Boom.Boom} h.continue when access is allowed, otherwise a 404
+ * @returns {symbol | Boom.Boom} h.continue when access is allowed, otherwise a 403
+ *   for front office or a 404 for back office
  */
 function demandHoldingAccess(request, h) {
   const cph = request.params.cph
@@ -28,9 +30,9 @@ function demandHoldingAccess(request, h) {
     return h.continue
   }
 
-  // Not found rather than forbidden, so a holding's existence isn't
-  // confirmed to someone not entitled to it.
-  return Boom.notFound()
+  // Front office answers forbidden, since a holding's existence may be
+  // revealed; back office keeps not found.
+  return isFromBackOffice(request) ? Boom.notFound() : refusePermission(request)
 }
 
 /**
@@ -70,9 +72,7 @@ export const holdings = {
       server.route([
         ...withErrorContext(
           (request) =>
-            isFromBackOffice(request)
-              ? 'Holding details'
-              : 'Cattle on this holding',
+            isFromBackOffice(request) ? 'Holding details' : 'Cattle on holding',
           [
             {
               method: 'GET',

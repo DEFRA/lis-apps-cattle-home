@@ -53,7 +53,7 @@ describe('animalsOnHoldingController when the BE4FE fails', () => {
     vi.clearAllMocks()
   })
 
-  test('it shows the generic error page naming Cattle on this holding when the list cannot load in the front office', async () => {
+  test('it shows the generic error page naming Cattle on holding when the list cannot load in the front office', async () => {
     // Arrange
     const user = createUser()
     mocks.getCattleForCph.mockRejectedValueOnce(
@@ -72,9 +72,7 @@ describe('animalsOnHoldingController when the BE4FE fails', () => {
     // Assert
     expect(statusCode).toBe(statusCodes.serviceUnavailable)
     expect(result).toEqual(
-      expect.stringContaining(
-        'Cattle on this holding are currently unavailable.'
-      )
+      expect.stringContaining('Cattle on holding are currently unavailable.')
     )
   })
 })

@@ -80,7 +80,7 @@ describe('holdings CPH access', () => {
     expect(statusCode).toBe(statusCodes.ok)
   })
 
-  test('it returns not found for the cattle list at the holding path on a CPH the user is not granted', async () => {
+  test('it returns forbidden for the cattle list at the holding path on a CPH a front-office user is not granted', async () => {
     // Arrange
     const user = createUser(['22/002/0002'])
 
@@ -92,7 +92,7 @@ describe('holdings CPH access', () => {
     })
 
     // Assert
-    expect(statusCode).toBe(statusCodes.notFound)
+    expect(statusCode).toBe(statusCodes.forbidden)
     expect(cattleHomeBe4FeClient.getHoldingDetails).not.toHaveBeenCalled()
   })
 
@@ -203,7 +203,7 @@ describe('holdings CPH access', () => {
     expect(cattleHomeBe4FeClient.getCattleOnHolding).not.toHaveBeenCalled()
   })
 
-  test('it returns not found for animals on holding on a CPH a front-office user is not granted', async () => {
+  test('it returns forbidden for animals on holding on a CPH a front-office user is not granted', async () => {
     // Arrange
     const user = createUser(['22/002/0002'])
 
@@ -215,7 +215,7 @@ describe('holdings CPH access', () => {
     })
 
     // Assert
-    expect(statusCode).toBe(statusCodes.notFound)
+    expect(statusCode).toBe(statusCodes.forbidden)
     expect(cattleHomeBe4FeClient.getCattleOnHolding).not.toHaveBeenCalled()
   })
 })

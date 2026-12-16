@@ -85,7 +85,7 @@ function buildPageTitle({
  * @param {string} settings.cph
  * @param {string} settings.holdingPath
  * @param {{ href: string }} [settings.listReferrer]
- * @returns {{ name: string, path: string, backLinkHref?: string, rangeSuffix: string }}
+ * @returns {{ name: string, path: string, backLinkHref?: string, rangeSuffix: string, downloadHref?: string }}
  */
 function buildListSettings({ isBackOffice, cph, holdingPath, listReferrer }) {
   return isBackOffice
@@ -99,7 +99,8 @@ function buildListSettings({ isBackOffice, cph, holdingPath, listReferrer }) {
         name: 'Cattle on holding',
         path: holdingPath,
         backLinkHref: `/holdings/${cph}`,
-        rangeSuffix: ' results'
+        rangeSuffix: ' results',
+        downloadHref: `${holdingPath}/download`
       }
 }
 
@@ -189,6 +190,7 @@ export const animalsOnHoldingController = {
       }),
       isBackOffice,
       backLinkHref: list.backLinkHref,
+      downloadHref: list.downloadHref,
       referrerId: listReferrer?.id,
       holdingHeading,
       listName: list.name,
