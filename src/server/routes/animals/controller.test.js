@@ -53,6 +53,9 @@ const fullRecord = {
   sire_name: null
 }
 
+// The Age row's key cell in the rendered summary list
+const AGE_KEY = />\s*Age\s*<\/dt>/
+
 const hubHost = 'front-office.lis.defra'
 
 function fromAnimalsOnHolding(cph = '22/001/0001', query = '') {
@@ -114,19 +117,20 @@ describe('cattleDetailsController', () => {
     expect(mocks.getCattleDetails).toHaveBeenCalledWith('UK200000000001')
     expect(result).toEqual(
       expect.stringContaining(
-        '<span class="govuk-caption-l">UK 200000 000001</span>'
+        '<h1 class="govuk-heading-l">UK 200000 000001</h1>'
       )
     )
     expect(result).toEqual(
-      expect.stringContaining('<h1 class="govuk-heading-l">Cattle details</h1>')
+      expect.stringContaining('<h2 class="govuk-heading-m">Cattle details</h2>')
     )
+    expect(result).not.toEqual(expect.stringContaining('govuk-caption-l'))
     expect(result).toEqual(
       expect.stringContaining(
         'href="/holdings/22/001/0001/cattle" class="govuk-back-link"'
       )
     )
     expect(result).toEqual(expect.stringContaining('Holstein Friesian (HF)'))
-    expect(result).toEqual(expect.stringContaining('Active'))
+    expect(result).not.toEqual(expect.stringContaining('Animal status'))
     expect(result).toEqual(expect.stringContaining('Dam details'))
     expect(result).toEqual(expect.stringContaining('Sire details'))
     expect(result).toEqual(expect.stringContaining('Date registered'))
@@ -180,6 +184,9 @@ describe('cattleDetailsController', () => {
     expect(result).toEqual(expect.stringContaining('Moved to holding on'))
     expect(result).toEqual(expect.stringContaining('15 April 2023'))
     expect(result).not.toEqual(expect.stringContaining('15 Apr 2023'))
+    expect(result).not.toEqual(expect.stringContaining('lis-sub-navigation'))
+    expect(result).toEqual(expect.stringContaining('Animal status'))
+    expect(result).not.toMatch(AGE_KEY)
   })
 
   test('it shows "No sire details are recorded." for a back-office user', async () => {

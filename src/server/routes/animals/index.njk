@@ -24,10 +24,18 @@
 
         <h2 class="govuk-heading-m">Animal details</h2>
       {% else %}
-        <span class="govuk-caption-l">{{ formattedEarTag }}</span>
-        <h1 class="govuk-heading-l">Cattle details</h1>
+        <h1 class="govuk-heading-l">{{ formattedEarTag }}</h1>
+
+        {{ lisSubNavigation({
+          label: "Sub navigation",
+          items: subNavigationItems
+        }) }}
+
+        <h2 class="govuk-heading-m">Cattle details</h2>
       {% endif %}
 
+      {#- no age for a missing, unparseable or future date of birth -#}
+      {%- set age = cattle.dateOfBirth | formatAge -%}
       {%- set animalRows = [
         {
           key: { text: "Ear tag number" },
@@ -45,6 +53,9 @@
         }, {
           key: { text: "Date on holding" },
           value: { text: cattle.dateOnCph | formatDate(dateFormat) } if cattle.dateOnCph else { html: notSuppliedHtml }
+        }, {
+          key: { text: "Age" },
+          value: { text: age } if age else { html: notSuppliedHtml }
         }) -%}
       {%- endif -%}
       {%- set _ = animalRows.push(
@@ -55,12 +66,14 @@
         {
           key: { text: "Breed" },
           value: { text: cattle.breedDisplay } if cattle.breedDisplay else { html: notSuppliedHtml }
-        },
-        {
-          key: { text: "Animal status" },
-          value: { text: cattle.status }
         }
       ) -%}
+      {%- if isBackOffice -%}
+        {%- set _ = animalRows.push({
+          key: { text: "Animal status" },
+          value: { text: cattle.status }
+        }) -%}
+      {%- endif -%}
 
       {{ govukSummaryList({
         rows: animalRows
