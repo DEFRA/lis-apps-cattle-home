@@ -106,19 +106,33 @@ export const cattleDetailsController = {
     const cattle = buildCattleDetailsViewModel(record)
     const formattedEarTag = formatEarTag(cattle.eartag)
     const isBackOffice = isFromBackOffice(request)
+    const animalPath = `${animalsBasePath}/${encodeURIComponent(cattle.eartag)}`
+    const referrerPath = getSameHostReferrerPath(request)
+    // Arriving from this page (the sub-navigation item) must not make Back
+    // point at the page itself.
+    const isSelfReferral = referrerPath?.split('?')[0] === animalPath
 
     return h.view('animals/index', {
       pageTitle: isBackOffice
         ? `${formattedEarTag} - Registered animal`
-        : `Cattle details - ${formattedEarTag}`,
+        : formattedEarTag,
       formattedEarTag,
+      subNavigationItems: isBackOffice
+        ? undefined
+        : [
+            {
+              text: 'Animal details',
+              href: animalPath,
+              active: true
+            }
+          ],
       cattle,
       currentLocation: isBackOffice ? await getCurrentLocation(cph) : null,
       damHrefs: isBackOffice
         ? await getDamHrefs(cattle.dam, cph)
         : { genetic: null, surrogate: null },
       backLinkHref:
-        getSameHostReferrerPath(request) ?? holdingListPath(cph, isBackOffice)
+        (!isSelfReferral && referrerPath) || holdingListPath(cph, isBackOffice)
     })
   }
 }

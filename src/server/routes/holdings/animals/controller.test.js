@@ -129,18 +129,23 @@ describe('animalsOnHoldingController', () => {
     )
     expect(result).toEqual(
       expect.stringContaining(
-        'Use all or part of the animal ear tag number for example the last 3 digits, or search by sex or breed.'
+        'Use all or part of the animal ear tag number, for example the last 3 digits, or search by sex or breed.'
       )
     )
     expect(result).toEqual(
       expect.stringContaining(
-        'Changes may take up to 24 hours to move from ‘In progress’ to ‘Cattle on holding’, and to flag any issues in your Animal error record.'
+        'Changes may take up to 24 hours to move from ‘In progress’ to ‘Cattle on holding’ and to flag any cattle with errors.'
       )
     )
     expect(result).toEqual(expect.stringContaining('UK 200000 000001'))
     expect(result).toEqual(expect.stringContaining('Date on holding'))
-    expect(result).toEqual(
-      expect.stringContaining('Showing 1 to 25 of 34 results')
+    const count = '<p class="govuk-body">Showing 1 to 25 of 34 results</p>'
+    expect(result).toEqual(expect.stringContaining(count))
+    expect(result.indexOf(count)).toBeLessThan(
+      result.indexOf('govuk-pagination')
+    )
+    expect(result).not.toEqual(
+      expect.stringContaining('govuk-!-text-align-right')
     )
     expect(result).toEqual(expect.stringContaining('aria-sort="ascending"'))
     expect(result).toEqual(
@@ -556,7 +561,7 @@ describe('animalsOnHoldingController', () => {
     )
     expect(result).toEqual(
       expect.stringContaining(
-        '<div class="govuk-inset-text">Changes may take up to 24 hours'
+        '<div class="govuk-inset-text">Changes may take up to 24 hours to move from ‘In progress’ to ‘Cattle on holding’ and to flag any cattle with errors.'
       )
     )
     expect(result).toEqual(
