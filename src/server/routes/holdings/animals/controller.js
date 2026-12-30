@@ -10,23 +10,16 @@ import { isFromBackOffice } from '#server/common/helpers/hub.js'
 const animalsBasePath = getMountPath('cattle-home', 'animal')
 const PAGE_SIZE = 25
 const columns = [
-  // LRS-1509 Ear tag number
-  { text: copy('LRS-1509'), sortKey: 'ear_tag' },
-  // LRS-1510 Date of birth
-  { text: copy('LRS-1510'), sortKey: 'date_of_birth' },
-  // LRS-1513 Age
-  { text: copy('LRS-1513'), sortKey: 'age' },
-  // LRS-1512 Date on holding
-  { text: copy('LRS-1512'), sortKey: 'date_on_cph' },
-  // LRS-1514 Sex
-  { text: copy('LRS-1514'), sortKey: 'sex' },
-  // LRS-1515 Breed
-  { text: copy('LRS-1515'), sortKey: 'breed' }
+  { text: 'Ear tag number', sortKey: 'ear_tag' },
+  { text: 'Date of birth', sortKey: 'date_of_birth' },
+  { text: 'Age', sortKey: 'age' },
+  { text: 'Date on holding', sortKey: 'date_on_cph' },
+  { text: 'Sex', sortKey: 'sex' },
+  { text: 'Breed', sortKey: 'breed' }
 ]
-// LRS-1535 Ear tag
-const backOfficeColumns = [
-  { text: copy('LRS-1535'), sortKey: 'ear_tag' }
-].concat(columns.slice(1))
+const backOfficeColumns = [{ text: 'Ear tag', sortKey: 'ear_tag' }].concat(
+  columns.slice(1)
+)
 
 /**
  * @param {{ currentPage: number, itemsPerPage: number, totalItems: number }} page
@@ -42,9 +35,9 @@ export function buildRangeSummary(
 
   const values = { first, last, total: totalItems }
 
-  // LRS-1536 Showing {first} to {last} of {total}
-  // LRS-1537 Showing {first} to {last} of {total} results
-  return namesResults ? copy('LRS-1537', values) : copy('LRS-1536', values)
+  return namesResults
+    ? copy('cattle.home.body.showingRangeResults', values)
+    : copy('cattle.home.body.showingRange', values)
 }
 
 /**
@@ -73,23 +66,26 @@ export function buildPageTitle({
   direction,
   columns: pageColumns
 }) {
-  // LRS-1538 {count, plural, one {{count} result for '{search}'} other {{count}...
   const results = search
-    ? `${copy('LRS-1538', { count: totalItems, search })} - `
+    ? `${copy('cattle.home.title.searchResults', { count: totalItems, search })} - `
     : ''
-  // LRS-1539 {listName} (page {page} of {pages})
   const list =
     totalPages > 1
-      ? copy('LRS-1539', { listName, page: currentPage, pages: totalPages })
+      ? copy('cattle.home.title.listPage', {
+          listName,
+          page: currentPage,
+          pages: totalPages
+        })
       : listName
   const sortColumn = pageColumns.find(
     ({ sortKey }) => sortKey === requestedSort
   )
-  // LRS-1540 sorted by {column} ascending
-  // LRS-1541 sorted by {column} descending
-  const sortCode = direction === 'desc' ? 'LRS-1541' : 'LRS-1540'
+  const sortedKey =
+    direction === 'desc'
+      ? 'cattle.home.title.sortedDescending'
+      : 'cattle.home.title.sortedAscending'
   const sorted = sortColumn
-    ? `, ${copy(sortCode, { column: sortColumn.text.toLowerCase() })}`
+    ? `, ${copy(sortedKey, { column: sortColumn.text.toLowerCase() })}`
     : ''
 
   return `${results}${list}${sorted} - ${holdingHeading}`
@@ -108,15 +104,13 @@ export function buildPageTitle({
 function buildListSettings({ isBackOffice, cph, holdingPath, listReferrer }) {
   return isBackOffice
     ? {
-        // LRS-1542 Animals on holding
-        name: copy('LRS-1542'),
+        name: copy('cattle.home.title.animalsOnHolding'),
         path: `${holdingPath}/animals`,
         backLinkHref: listReferrer?.href,
         namesResults: false
       }
     : {
-        // LRS-1533 Cattle on holding
-        name: copy('LRS-1533'),
+        name: copy('cattle.home.title.cattleOnHolding'),
         path: holdingPath,
         backLinkHref: `/holdings/${cph}`,
         namesResults: true,
@@ -148,11 +142,9 @@ function toAnimalRow(animal) {
  */
 function buildTabs({ holdingPath, link, referrerId }) {
   return [
-    // LRS-1532 Holding details
-    { text: copy('LRS-1532'), href: link(holdingPath, referrerId) },
+    { text: 'Holding details', href: link(holdingPath, referrerId) },
     {
-      // LRS-1542 Animals on holding
-      text: copy('LRS-1542'),
+      text: 'Animals on holding',
       href: link(`${holdingPath}/animals`, referrerId),
       active: true
     }

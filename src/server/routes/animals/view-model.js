@@ -1,20 +1,19 @@
 /** @import { CattleDetails } from '#server/services/cattle-home-be4fe-client.js' */
-import { copy } from '#server/copy/index.js'
 import { getBreedName } from '#server/services/breed-names.js'
 
 /**
  * @param {string} [state] e.g. "Alive", "Dead"
  * @param {string} [restrictionStatus] e.g. "Restricted", "None"
- * @returns {string} "Dead", "Restricted" or "Active"
+ * @returns {'Dead'|'Restricted'|'Active'}
  */
 export function computeAnimalStatus(state, restrictionStatus) {
   if (state?.toLowerCase() === 'dead') {
-    return copy('LRS-1504') // LRS-1504 Dead
+    return 'Dead'
   }
   if (restrictionStatus?.toLowerCase() === 'restricted') {
-    return copy('LRS-1505') // LRS-1505 Restricted
+    return 'Restricted'
   }
-  return copy('LRS-1506') // LRS-1506 Active
+  return 'Active'
 }
 
 /**

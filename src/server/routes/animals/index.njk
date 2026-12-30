@@ -1,31 +1,3 @@
-{# LRS-1507 Back
-   LRS-1502 Registered animal
-   LRS-1503 Animal details
-   LRS-1508 Sub navigation
-   LRS-1501 Cattle details
-   LRS-1509 Ear tag number
-   LRS-1510 Date of birth
-   LRS-1511 Date registered
-   LRS-1512 Date on holding
-   LRS-1513 Age
-   LRS-1514 Sex
-   LRS-1515 Breed
-   LRS-1516 Animal status
-   LRS-1517 Dam details
-   LRS-1518 Dam type
-   LRS-1519 Genetic dam ear tag
-   LRS-1520 Surrogate dam ear tag
-   LRS-1521 Sire details
-   LRS-1522 Sire ear tag number
-   LRS-1523 Sire ear tag
-   LRS-1524 Not required
-   LRS-1525 Sire name
-   LRS-1526 No sire details are recorded.
-   LRS-1527 No sire details recorded.
-   LRS-1528 Current location
-   LRS-1529 CPH number
-   LRS-1530 Address
-   LRS-1531 Moved to holding on #}
 {% extends 'layouts/page.njk' %}
 
 {% from "govuk/components/back-link/macro.njk" import govukBackLink %}
@@ -37,7 +9,7 @@
 {% block beforeContent %}
   {% if backLinkHref %}
     {{ govukBackLink({
-      text: copy('LRS-1507'),
+      text: "Back",
       href: backLinkHref
     }) }}
   {% endif %}
@@ -47,58 +19,58 @@
   <div class="govuk-grid-row">
     <div class="{{ 'govuk-grid-column-three-quarters' if isBackOffice else 'govuk-grid-column-full' }}">
       {% if isBackOffice %}
-        <span class="govuk-caption-l">{{ copy('LRS-1502') }}</span>
+        <span class="govuk-caption-l">{{ copy('cattle.home.title.registeredAnimal') }}</span>
         <h1 class="govuk-heading-l">{{ formattedEarTag }}</h1>
 
-        <h2 class="govuk-heading-m">{{ copy('LRS-1503') }}</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.animalDetails') }}</h2>
       {% else %}
         <h1 class="govuk-heading-l">{{ formattedEarTag }}</h1>
 
         {{ lisSubNavigation({
-          label: copy('LRS-1508'),
+          label: "Sub navigation",
           items: subNavigationItems
         }) }}
 
-        <h2 class="govuk-heading-m">{{ copy('LRS-1501') }}</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.cattleDetails') }}</h2>
       {% endif %}
 
       {#- no age for a missing, unparseable or future date of birth -#}
       {%- set age = cattle.dateOfBirth | formatAge -%}
       {%- set animalRows = [
         {
-          key: { text: copy('LRS-1509') },
+          key: { text: "Ear tag number" },
           value: { text: formattedEarTag } if cattle.eartag else { html: notSuppliedHtml }
         },
         {
-          key: { text: copy('LRS-1510') },
+          key: { text: "Date of birth" },
           value: { text: cattle.dateOfBirth | formatDate(dateFormat) } if cattle.dateOfBirth else { html: notSuppliedHtml }
         }
       ] -%}
       {%- if not isBackOffice -%}
         {%- set _ = animalRows.push({
-          key: { text: copy('LRS-1511') },
+          key: { text: "Date registered" },
           value: { text: cattle.dateRegistered | formatDate(dateFormat) } if cattle.dateRegistered else { html: notSuppliedHtml }
         }, {
-          key: { text: copy('LRS-1512') },
+          key: { text: "Date on holding" },
           value: { text: cattle.dateOnCph | formatDate(dateFormat) } if cattle.dateOnCph else { html: notSuppliedHtml }
         }, {
-          key: { text: copy('LRS-1513') },
+          key: { text: "Age" },
           value: { text: age } if age else { html: notSuppliedHtml }
         }) -%}
       {%- endif -%}
       {%- set _ = animalRows.push(
         {
-          key: { text: copy('LRS-1514') },
+          key: { text: "Sex" },
           value: { text: cattle.sex } if cattle.sex else { html: notSuppliedHtml }
         },
         {
-          key: { text: copy('LRS-1515') },
+          key: { text: "Breed" },
           value: { text: cattle.breedDisplay } if cattle.breedDisplay else { html: notSuppliedHtml }
         }
       ) -%}
       {%- if isBackOffice -%}
         {%- set _ = animalRows.push({
-          key: { text: copy('LRS-1516') },
+          key: { text: "Animal status" },
           value: { text: cattle.status }
         }) -%}
       {%- endif -%}
@@ -107,7 +79,7 @@
         rows: animalRows
       }) }}
 
-      <h2 class="govuk-heading-m">{{ copy('LRS-1517') }}</h2>
+      <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.damDetails') }}</h2>
 
       {#- A dam on the same holding links to its record in the back office -#}
       {%- macro damTagValue(tag, href) -%}
@@ -120,17 +92,17 @@
 
       {%- set damRows = [
         {
-          key: { text: copy('LRS-1518') },
+          key: { text: "Dam type" },
           value: { text: cattle.dam.damType } if cattle.dam.damType else { html: notSuppliedHtml }
         },
         {
-          key: { text: copy('LRS-1519') },
+          key: { text: "Genetic dam ear tag" },
           value: { html: damTagValue(cattle.dam.geneticDamTag, damHrefs.genetic) } if cattle.dam.geneticDamTag else { html: notSuppliedHtml }
         }
       ] -%}
       {%- if cattle.dam.showSurrogateRow -%}
         {%- set _ = damRows.push({
-          key: { text: copy('LRS-1520') },
+          key: { text: "Surrogate dam ear tag" },
           value: { html: damTagValue(cattle.dam.surrogateTag, damHrefs.surrogate) }
         }) -%}
       {%- endif -%}
@@ -139,27 +111,27 @@
         rows: damRows
       }) }}
 
-      <h2 class="govuk-heading-m">{{ copy('LRS-1521') }}</h2>
+      <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.sireDetails') }}</h2>
 
       {% if cattle.sire.hasDetails %}
         {{ govukSummaryList({
           rows: [
             {
-              key: { text: copy('LRS-1522') if isBackOffice else copy('LRS-1523') },
-              value: { text: copy('LRS-1524') } if cattle.sire.tagNotRequired else { text: cattle.sire.tag | formatEarTag }
+              key: { text: "Sire ear tag number" if isBackOffice else "Sire ear tag" },
+              value: { text: "Not required" } if cattle.sire.tagNotRequired else { text: cattle.sire.tag | formatEarTag }
             },
             {
-              key: { text: copy('LRS-1525') },
-              value: { text: copy('LRS-1524') } if cattle.sire.nameNotRequired else { text: cattle.sire.name }
+              key: { text: "Sire name" },
+              value: { text: "Not required" } if cattle.sire.nameNotRequired else { text: cattle.sire.name }
             }
           ]
         }) }}
       {% else %}
-        <p class="govuk-body">{{ copy('LRS-1526') if isBackOffice else copy('LRS-1527') }}</p>
+        <p class="govuk-body">{{ copy('cattle.home.body.noSireBackOffice') if isBackOffice else copy('cattle.home.body.noSire') }}</p>
       {% endif %}
 
       {% if currentLocation %}
-        <h2 class="govuk-heading-m">{{ copy('LRS-1528') }}</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.currentLocation') }}</h2>
 
         {%- set addressHtml -%}
           {%- for line in currentLocation.addressLines -%}
@@ -169,18 +141,18 @@
 
         {%- set locationRows = [
           {
-            key: { text: copy('LRS-1529') },
+            key: { text: "CPH number" },
             value: { text: currentLocation.cph }
           }
         ] -%}
         {%- if currentLocation.addressLines !== null -%}
           {%- set _ = locationRows.push({
-            key: { text: copy('LRS-1530') },
+            key: { text: "Address" },
             value: { html: addressHtml } if currentLocation.addressLines.length else { html: notSuppliedHtml }
           }) -%}
         {%- endif -%}
         {%- set _ = locationRows.push({
-          key: { text: copy('LRS-1531') },
+          key: { text: "Moved to holding on" },
           value: { text: cattle.dateOnCph | formatDate(dateFormat) } if cattle.dateOnCph else { html: notSuppliedHtml }
         }) -%}
 

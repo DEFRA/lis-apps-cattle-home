@@ -20,6 +20,11 @@ describe('buildPageTitle()', () => {
       "1 result for 'male' - Animals on holding - Oakfield Farm"
     ],
     [
+      'a search that finds two',
+      { search: 'male', totalItems: 2 },
+      "2 results for 'male' - Animals on holding - Oakfield Farm"
+    ],
+    [
       'a search that finds none',
       { search: 'male', totalItems: 0 },
       "0 results for 'male' - Animals on holding - Oakfield Farm"

@@ -94,14 +94,65 @@ describe('animalsOnHoldingController copy', () => {
       // Act
       const { result } = await server.inject({
         method: 'GET',
-        url: `/holdings/22/001/0001/cattle?search=${encodeURIComponent('<script>')}`,
+        url: `/holdings/22/001/0001/cattle?search=${encodeURIComponent('<script>alert(1)</script>')}`,
         auth: spokeAuth(user)
       })
 
       // Assert
       expect(result).toEqual(
-        expect.stringContaining(`${expected} <strong>‘&lt;script&gt;’</strong>`)
+        expect.stringContaining(
+          `${expected} <strong>‘&lt;script&gt;alert(1)&lt;/script&gt;’</strong>`
+        )
       )
+    }
+  )
+
+  test.each([
+    [
+      'front-office',
+      '/holdings/22/001/0001/cattle',
+      'Search cattle on your holding',
+      'Use all or part of the animal ear tag number, for example the last 3 digits, or search by sex or breed.',
+      'Ear tag number'
+    ],
+    [
+      'back-office',
+      '/holdings/22/001/0001/cattle/animals',
+      'Search animals on holding',
+      'You can use all or part of the animal ear tag number, or search by sex or breed.',
+      'Ear tag'
+    ]
+  ])(
+    'it words the search and the column headers for the %s',
+    async (hub, url, label, hint, earTagHeader) => {
+      // Arrange
+      const user = createUser()
+      mocks.getCattleForCph.mockResolvedValueOnce(page([animal]))
+
+      // Act
+      const { result } = await server.inject({
+        method: 'GET',
+        url,
+        auth: spokeAuth(user, hub)
+      })
+
+      // Assert
+      const headers = result
+        .split('<th scope="col"')
+        .slice(1)
+        .map((cell) =>
+          `<th${cell.split('</th>')[0]}`.replaceAll(/<[^<>]*>/g, '').trim()
+        )
+      expect(result).toEqual(expect.stringContaining(label))
+      expect(result).toEqual(expect.stringContaining(hint))
+      expect(headers).toEqual([
+        earTagHeader,
+        'Date of birth',
+        'Age',
+        'Date on holding',
+        'Sex',
+        'Breed'
+      ])
     }
   )
 

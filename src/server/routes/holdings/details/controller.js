@@ -31,25 +31,21 @@ export const holdingDetailsController = {
     const { link } = request.server.app.listReferrer
 
     return h.view('holdings/details/index', {
-      // LRS-1532 Holding details
       pageTitle: isBackOffice
-        ? `${holdingHeading} - ${copy('LRS-1532')}`
-        : `${copy('LRS-1532')} - ${holdingHeading}`,
+        ? `${holdingHeading} - ${copy('cattle.home.title.holdingDetails')}`
+        : `${copy('cattle.home.title.holdingDetails')} - ${holdingHeading}`,
       isBackOffice,
       holdingHeading,
       backLinkHref: listReferrer?.href,
       holdingRows: buildHoldingRows(holding, {
         isBackOffice,
-        // LRS-1560 Inactive
-        // LRS-1506 Active
-        status: holding.active === false ? copy('LRS-1560') : copy('LRS-1506')
+        status: holding.active === false ? 'Inactive' : 'Active'
       }),
       herdMarksRow: isBackOffice ? buildHerdMarksRow(holding) : null,
       keeper: keeper ? buildKeeperDetails(keeper) : null,
       tabs: [
         {
-          // LRS-1532 Holding details
-          text: copy('LRS-1532'),
+          text: 'Holding details',
           href: link(
             getMountPath('cattle-home', 'holding', { cph }),
             listReferrer?.id
@@ -57,8 +53,7 @@ export const holdingDetailsController = {
           active: true
         },
         {
-          // LRS-1542 Animals on holding
-          text: copy('LRS-1542'),
+          text: 'Animals on holding',
           href: link(
             `${getMountPath('cattle-home', 'holding', { cph })}/animals`,
             listReferrer?.id

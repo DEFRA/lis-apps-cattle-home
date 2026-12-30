@@ -1,22 +1,3 @@
-{# LRS-1507 Back
-   LRS-1543 Changes may take up to 24 hours to move from ‘In progress’ to ‘Cattle on...
-   LRS-1544 Holding
-   LRS-1545 Holding sections
-   LRS-1546 There are no animals currently registered on your holding.
-   LRS-1547 There are no cattle currently registered on your holding.
-   LRS-1548 If you believe this is incorrect, contact the <a class="govuk-link"...
-   LRS-1549 Download a list of cattle on your holding
-   LRS-1550 Search animals on holding
-   LRS-1551 Search cattle on your holding
-   LRS-1552 You can use all or part of the animal ear tag number, or search by sex or...
-   LRS-1553 Use all or part of the animal ear tag number, for example the last 3...
-   LRS-1554 {count, plural, one {{count} registered cattle record matches} other...
-   LRS-1555 {count} registered cattle
-   LRS-1556 Clear search
-   LRS-1557 N/A
-   LRS-1558 Cattle search results
-   LRS-1542 Animals on holding
-   LRS-1559 Download cattle history #}
 {% extends 'layouts/page.njk' %}
 
 {% from "sortable-paginated-table/macro.njk" import sortablePaginatedTable %}
@@ -28,18 +9,18 @@
 {% block beforeContent %}
   {% if backLinkHref %}
     {{ govukBackLink({
-      text: copy('LRS-1507'),
+      text: "Back",
       href: backLinkHref
     }) }}
   {% endif %}
 {% endblock %}
 
 {% block content %}
-  {% set insetText = copy('LRS-1543') %}
+  {% set insetText = copy('cattle.home.inset.changesDelay') %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       {% if isBackOffice %}
-        <span class="govuk-caption-l">{{ copy('LRS-1544') }}</span>
+        <span class="govuk-caption-l">{{ copy('cattle.home.heading.holdingCaption') }}</span>
         <h1 class="govuk-heading-l">{{ holdingHeading }}</h1>
       {% else %}
         <h1 class="govuk-heading-l">{{ listName }}</h1>
@@ -47,26 +28,26 @@
 
       {% if isBackOffice %}
         {{ lisSubNavigation({
-          label: copy('LRS-1545'),
+          label: "Holding sections",
           items: tabs
         }) }}
       {% endif %}
 
       {% if not search and totalItems == 0 %}
         {% if isBackOffice %}
-          <p class="govuk-body">{{ copy('LRS-1546') }}</p>
+          <p class="govuk-body">{{ copy('cattle.home.body.noAnimals') }}</p>
         {% else %}
           <div class="govuk-inset-text">{{ insetText }}</div>
-          <p class="govuk-body">{{ copy('LRS-1547') }}</p>
+          <p class="govuk-body">{{ copy('cattle.home.body.noCattle') }}</p>
         {% endif %}
         <p class="govuk-body">
-          {{ copy('LRS-1548', {
+          {{ copy('cattle.home.body.contactBcms', {
             bcmsHref: "https://www.gov.uk/government/organisations/british-cattle-movement-service#:~:text=guidance%20and%20regulation-,Contact%20BCMS,-British%20Cattle%20Movement"
           }) }}
         </p>
         {% if downloadHref %}
           {{ govukButton({
-            text: copy('LRS-1549'),
+            text: "Download a list of cattle on your holding",
             href: downloadHref,
             classes: "govuk-button--secondary"
           }) }}
@@ -75,8 +56,8 @@
         <div class="govuk-grid-row">
           <div class="govuk-grid-column-two-thirds">
             {{ searchForm({
-              label: copy('LRS-1550') if isBackOffice else copy('LRS-1551'),
-              hint: copy('LRS-1552') if isBackOffice else copy('LRS-1553'),
+              label: copy('cattle.home.label.searchBackOffice') if isBackOffice else copy('cattle.home.label.search'),
+              hint: copy('cattle.home.hint.searchBackOffice') if isBackOffice else copy('cattle.home.hint.search'),
               value: search,
               hiddenFields: [{ name: "referrer", value: referrerId }] if referrerId else undefined
             }) }}
@@ -90,20 +71,20 @@
         {% if search or isBackOffice %}
           <p class="govuk-body govuk-!-text-break-word">
             {%- if search -%}
-              {{ copy('LRS-1554', { count: totalItems, search: search }) }}
+              {{ copy('cattle.home.body.searchMatches', { count: totalItems, search: search }) }}
             {%- else -%}
-              {{ copy('LRS-1555', { count: totalItems }) }}
+              {{ copy('cattle.home.body.registeredCattle', { count: totalItems }) }}
             {%- endif -%}
           </p>
         {% endif %}
         {% if search %}
           <p class="govuk-body">
-            <a class="govuk-link" href="{{ clearSearchHref }}">{{ copy('LRS-1556') }}</a>
+            <a class="govuk-link" href="{{ clearSearchHref }}">Clear search</a>
           </p>
         {% endif %}
 
         {% if totalItems > 0 %}
-          {% set notSuppliedHtml = notSupplied(copy('LRS-1557')) if isBackOffice else notSupplied() %}
+          {% set notSuppliedHtml = notSupplied("N/A") if isBackOffice else notSupplied() %}
 
           {%- set rows = [] -%}
           {%- for animal in animals -%}
@@ -126,7 +107,7 @@
           {%- endfor -%}
 
           {{ sortablePaginatedTable({
-            caption: copy('LRS-1558') if isBackOffice else copy('LRS-1542'),
+            caption: "Cattle search results" if isBackOffice else "Animals on holding",
             summary: { text: summaryText, position: "below" } if isBackOffice else { text: summaryText },
             classes: "lis-sortable-table--no-wrap",
             firstCellIsHeader: isBackOffice,
@@ -142,7 +123,7 @@
 
         {% if downloadHref %}
           {{ govukButton({
-            text: copy('LRS-1559'),
+            text: "Download cattle history",
             href: downloadHref,
             classes: "govuk-button--secondary"
           }) }}

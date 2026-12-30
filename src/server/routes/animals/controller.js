@@ -114,17 +114,15 @@ export const cattleDetailsController = {
     const isSelfReferral = referrerPath?.split('?')[0] === animalPath
 
     return h.view('animals/index', {
-      // LRS-1502 Registered animal
       pageTitle: isBackOffice
-        ? `${formattedEarTag} - ${copy('LRS-1502')}`
+        ? `${formattedEarTag} - ${copy('cattle.home.title.registeredAnimal')}`
         : formattedEarTag,
       formattedEarTag,
       subNavigationItems: isBackOffice
         ? undefined
         : [
             {
-              // LRS-1503 Animal details
-              text: copy('LRS-1503'),
+              text: 'Animal details',
               href: animalPath,
               active: true
             }

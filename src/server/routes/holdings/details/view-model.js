@@ -2,7 +2,6 @@
 
 import { formatDate } from '@defra/lis-infra-ui-services/nunjucks/filters'
 
-import { copy } from '#server/copy/index.js'
 import { formatHoldingType } from '#server/services/holding-types.js'
 
 const backOfficeDateFormat = 'd MMMM yyyy'
@@ -30,9 +29,7 @@ const mobilePrefixLength = 5
 export function buildHerdMarks(herdMarks) {
   const marks = (herdMarks ?? []).map(({ mark }) => mark).filter(Boolean)
   return {
-    // LRS-1561 Herd marks
-    // LRS-1562 Herd mark
-    key: marks.length > 1 ? copy('LRS-1561') : copy('LRS-1562'),
+    key: marks.length > 1 ? 'Herd marks' : 'Herd mark',
     marks
   }
 }
@@ -63,8 +60,7 @@ export function buildHerdMarksRow(holding) {
   return {
     key: herdMarks.key,
     lines: herdMarks.marks,
-    // LRS-1563 Not recorded
-    emptyText: copy('LRS-1563')
+    emptyText: 'Not recorded'
   }
 }
 
@@ -79,13 +75,10 @@ export function buildHerdMarksRow(holding) {
  *   buildHerdMarksRow) rather than here.
  */
 export function buildHoldingRows(holding, { isBackOffice, status }) {
-  // LRS-1529 CPH number
-  const cphRow = { key: copy('LRS-1529'), text: holding.cph }
-  // LRS-1564 Holding name
-  const nameRow = { key: copy('LRS-1564'), text: holding.name || null }
+  const cphRow = { key: 'CPH number', text: holding.cph }
+  const nameRow = { key: 'Holding name', text: holding.name || null }
   const addressRow = {
-    // LRS-1530 Address
-    key: copy('LRS-1530'),
+    key: 'Address',
     lines: (holding.address ?? []).filter(Boolean)
   }
 
@@ -95,12 +88,9 @@ export function buildHoldingRows(holding, { isBackOffice, status }) {
 
   return [
     cphRow,
-    // LRS-1565 Holding type
-    { key: copy('LRS-1565'), text: formatHoldingType(holding.holding_type) },
-    // LRS-1566 Status
-    { key: copy('LRS-1566'), text: status },
-    // LRS-1567 Holding start date
-    { key: copy('LRS-1567'), text: formatStartDate(holding.start_date) },
+    { key: 'Holding type', text: formatHoldingType(holding.holding_type) },
+    { key: 'Status', text: status },
+    { key: 'Holding start date', text: formatStartDate(holding.start_date) },
     ...(holding.name ? [nameRow] : []),
     addressRow
   ]
@@ -150,18 +140,18 @@ const ORGANISATION_PARTY_TYPE = 'ORGANISATION'
  * person's composed name for an individual, so the row is labelled by the
  * party type.
  * @param {string} [partyType]
- * @returns {string} "Business name" or "Name"
+ * @returns {'Business name'|'Name'}
  */
 export function keeperNameLabel(partyType) {
   return typeof partyType === 'string' &&
     partyType.toUpperCase() === ORGANISATION_PARTY_TYPE
-    ? copy('LRS-1568') // LRS-1568 Business name
-    : copy('LRS-1569') // LRS-1569 Name
+    ? 'Business name'
+    : 'Name'
 }
 
 /**
  * @param {HoldingAssociation} association
- * @returns {{ nameLabel: string, name: string|null, email: string|null, telephone: { text: string, href: string }|null, addressLines: string[] }}
+ * @returns {{ nameLabel: 'Business name'|'Name', name: string|null, email: string|null, telephone: { text: string, href: string }|null, addressLines: string[] }}
  */
 export function buildKeeperDetails(association) {
   const fullName = [association.first_name, association.last_name]

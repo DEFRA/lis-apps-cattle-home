@@ -1,13 +1,3 @@
-{# LRS-1507 Back
-   LRS-1544 Holding
-   LRS-1532 Holding details
-   LRS-1545 Holding sections
-   LRS-1570 Holding information
-   LRS-1571 Registered keeper details
-   LRS-1572 Email address
-   LRS-1573 Telephone
-   LRS-1530 Address
-   LRS-1574 No registered keeper details are recorded. #}
 {% extends 'layouts/page.njk' %}
 
 {% from "not-supplied/macro.njk" import notSupplied %}
@@ -18,7 +8,7 @@
 {% block beforeContent %}
   {% if backLinkHref %}
     {{ govukBackLink({
-      text: copy('LRS-1507'),
+      text: "Back",
       href: backLinkHref
     }) }}
   {% endif %}
@@ -28,15 +18,15 @@
   <div class="govuk-grid-row">
     <div class="{{ 'govuk-grid-column-two-thirds' if isBackOffice else 'govuk-grid-column-full' }}">
       {% if isBackOffice %}
-        <span class="govuk-caption-l">{{ copy('LRS-1544') }}</span>
+        <span class="govuk-caption-l">{{ copy('cattle.home.heading.holdingCaption') }}</span>
         <h1 class="govuk-heading-l">{{ holdingHeading }}</h1>
       {% else %}
         <span class="govuk-caption-l">{{ holdingHeading }}</span>
-        <h1 class="govuk-heading-l">{{ copy('LRS-1532') }}</h1>
+        <h1 class="govuk-heading-l">{{ copy('cattle.home.title.holdingDetails') }}</h1>
       {% endif %}
 
       {{ lisSubNavigation({
-        label: copy('LRS-1545'),
+        label: "Holding sections",
         items: tabs
       }) }}
 
@@ -64,7 +54,7 @@
       {%- endmacro -%}
 
       {% if isBackOffice %}
-        <h2 class="govuk-heading-m">{{ copy('LRS-1570') }}</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.holdingInformation') }}</h2>
       {% endif %}
 
       {{ summaryRowsFor(holdingRows) }}
@@ -74,7 +64,7 @@
       {% endif %}
 
       {% if isBackOffice %}
-        <h2 class="govuk-heading-m">{{ copy('LRS-1571') }}</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.registeredKeeper') }}</h2>
 
         {% if keeper %}
           {%- set keeperAddressHtml -%}
@@ -96,21 +86,21 @@
                 value: { text: keeper.name } if keeper.name else { html: notSuppliedHtml }
               },
               {
-                key: { text: copy('LRS-1572') },
+                key: { text: "Email address" },
                 value: { html: emailHtml } if keeper.email else { html: notSuppliedHtml }
               },
               {
-                key: { text: copy('LRS-1573') },
+                key: { text: "Telephone" },
                 value: { html: telephoneHtml } if keeper.telephone else { html: notSuppliedHtml }
               },
               {
-                key: { text: copy('LRS-1530') },
+                key: { text: "Address" },
                 value: { html: keeperAddressHtml } if keeper.addressLines.length else { html: notSuppliedHtml }
               }
             ]
           }) }}
         {% else %}
-          <p class="govuk-body">{{ copy('LRS-1574') }}</p>
+          <p class="govuk-body">{{ copy('cattle.home.body.noRegisteredKeeper') }}</p>
         {% endif %}
       {% endif %}
     </div>
