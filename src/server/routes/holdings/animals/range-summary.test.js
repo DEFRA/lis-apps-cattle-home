@@ -41,7 +41,7 @@ describe('buildRangeSummary()', () => {
     const page = { currentPage: 1, itemsPerPage: 25, totalItems: 35 }
 
     // Act
-    const result = buildRangeSummary(page, ' results')
+    const result = buildRangeSummary(page, true)
 
     // Assert
     expect(result).toBe('Showing 1 to 25 of 35 results')

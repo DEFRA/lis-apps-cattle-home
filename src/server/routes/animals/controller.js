@@ -5,6 +5,7 @@ import { getMountPath } from '@defra/lis-hubs-infra-registry'
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
 import { formatEarTag } from '@defra/lis-infra-ui-services/nunjucks/filters'
 
+import { copy } from '#server/copy/index.js'
 import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-client.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
 import { getSameHostReferrerPath } from './referrer.js'
@@ -113,15 +114,17 @@ export const cattleDetailsController = {
     const isSelfReferral = referrerPath?.split('?')[0] === animalPath
 
     return h.view('animals/index', {
+      // LRS-1502 Registered animal
       pageTitle: isBackOffice
-        ? `${formattedEarTag} - Registered animal`
+        ? `${formattedEarTag} - ${copy('LRS-1502')}`
         : formattedEarTag,
       formattedEarTag,
       subNavigationItems: isBackOffice
         ? undefined
         : [
             {
-              text: 'Animal details',
+              // LRS-1503 Animal details
+              text: copy('LRS-1503'),
               href: animalPath,
               active: true
             }

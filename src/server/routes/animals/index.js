@@ -1,6 +1,7 @@
 /** @import { Server } from '@hapi/hapi' */
 import { withErrorContext } from '@defra/lis-infra-ui-services/errors'
 
+import { copy } from '#server/copy/index.js'
 import { animalAccess } from './access.js'
 import { cattleDetailsController } from './controller.js'
 
@@ -14,7 +15,8 @@ export const animals = {
      */
     register(server) {
       server.route(
-        withErrorContext('Cattle details', [
+        // LRS-1501 Cattle details
+        withErrorContext(copy('LRS-1501'), [
           {
             method: 'GET',
             path: '/animals/cattle/{earTag}',

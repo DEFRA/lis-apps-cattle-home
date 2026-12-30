@@ -2,6 +2,7 @@
 
 import { getMountPath } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
 import { buildHoldingHeading } from '../holding-heading.js'
 import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-client.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
@@ -9,30 +10,41 @@ import { isFromBackOffice } from '#server/common/helpers/hub.js'
 const animalsBasePath = getMountPath('cattle-home', 'animal')
 const PAGE_SIZE = 25
 const columns = [
-  { text: 'Ear tag number', sortKey: 'ear_tag' },
-  { text: 'Date of birth', sortKey: 'date_of_birth' },
-  { text: 'Age', sortKey: 'age' },
-  { text: 'Date on holding', sortKey: 'date_on_cph' },
-  { text: 'Sex', sortKey: 'sex' },
-  { text: 'Breed', sortKey: 'breed' }
+  // LRS-1509 Ear tag number
+  { text: copy('LRS-1509'), sortKey: 'ear_tag' },
+  // LRS-1510 Date of birth
+  { text: copy('LRS-1510'), sortKey: 'date_of_birth' },
+  // LRS-1513 Age
+  { text: copy('LRS-1513'), sortKey: 'age' },
+  // LRS-1512 Date on holding
+  { text: copy('LRS-1512'), sortKey: 'date_on_cph' },
+  // LRS-1514 Sex
+  { text: copy('LRS-1514'), sortKey: 'sex' },
+  // LRS-1515 Breed
+  { text: copy('LRS-1515'), sortKey: 'breed' }
 ]
-const backOfficeColumns = [{ text: 'Ear tag', sortKey: 'ear_tag' }].concat(
-  columns.slice(1)
-)
+// LRS-1535 Ear tag
+const backOfficeColumns = [
+  { text: copy('LRS-1535'), sortKey: 'ear_tag' }
+].concat(columns.slice(1))
 
 /**
  * @param {{ currentPage: number, itemsPerPage: number, totalItems: number }} page
- * @param {string} [suffix] wording after the total, e.g. " results"
+ * @param {boolean} [namesResults] whether "results" follows the total
  * @returns {string} the count below the list, e.g. "Showing 1 to 25 of 34"
  */
 export function buildRangeSummary(
   { currentPage, itemsPerPage, totalItems },
-  suffix = ''
+  namesResults = false
 ) {
   const first = (currentPage - 1) * itemsPerPage + 1
   const last = Math.min(currentPage * itemsPerPage, totalItems)
 
-  return `Showing ${first} to ${last} of ${totalItems}${suffix}`
+  const values = { first, last, total: totalItems }
+
+  // LRS-1536 Showing {first} to {last} of {total}
+  // LRS-1537 Showing {first} to {last} of {total} results
+  return namesResults ? copy('LRS-1537', values) : copy('LRS-1536', values)
 }
 
 /**
@@ -50,7 +62,7 @@ export function buildRangeSummary(
  * @param {Array<{ text: string, sortKey: string }>} state.columns
  * @returns {string} e.g. "15 results for 'male' - Animals on holding (page 1 of 2), sorted by age ascending - Oakfield Farm"
  */
-function buildPageTitle({
+export function buildPageTitle({
   holdingHeading,
   listName,
   search,
@@ -61,20 +73,26 @@ function buildPageTitle({
   direction,
   columns: pageColumns
 }) {
-  const resultsNoun = totalItems === 1 ? 'result' : 'results'
+  // LRS-1538 {count, plural, one {{count} result for '{search}'} other {{count}...
   const results = search
-    ? `${totalItems} ${resultsNoun} for '${search}' - `
+    ? `${copy('LRS-1538', { count: totalItems, search })} - `
     : ''
-  const page = totalPages > 1 ? ` (page ${currentPage} of ${totalPages})` : ''
+  // LRS-1539 {listName} (page {page} of {pages})
+  const list =
+    totalPages > 1
+      ? copy('LRS-1539', { listName, page: currentPage, pages: totalPages })
+      : listName
   const sortColumn = pageColumns.find(
     ({ sortKey }) => sortKey === requestedSort
   )
-  const directionText = direction === 'desc' ? 'descending' : 'ascending'
+  // LRS-1540 sorted by {column} ascending
+  // LRS-1541 sorted by {column} descending
+  const sortCode = direction === 'desc' ? 'LRS-1541' : 'LRS-1540'
   const sorted = sortColumn
-    ? `, sorted by ${sortColumn.text.toLowerCase()} ${directionText}`
+    ? `, ${copy(sortCode, { column: sortColumn.text.toLowerCase() })}`
     : ''
 
-  return `${results}${listName}${page}${sorted} - ${holdingHeading}`
+  return `${results}${list}${sorted} - ${holdingHeading}`
 }
 
 /**
@@ -85,21 +103,23 @@ function buildPageTitle({
  * @param {string} settings.cph
  * @param {string} settings.holdingPath
  * @param {{ href: string }} [settings.listReferrer]
- * @returns {{ name: string, path: string, backLinkHref?: string, rangeSuffix: string, downloadHref?: string }}
+ * @returns {{ name: string, path: string, backLinkHref?: string, namesResults: boolean, downloadHref?: string }}
  */
 function buildListSettings({ isBackOffice, cph, holdingPath, listReferrer }) {
   return isBackOffice
     ? {
-        name: 'Animals on holding',
+        // LRS-1542 Animals on holding
+        name: copy('LRS-1542'),
         path: `${holdingPath}/animals`,
         backLinkHref: listReferrer?.href,
-        rangeSuffix: ''
+        namesResults: false
       }
     : {
-        name: 'Cattle on holding',
+        // LRS-1533 Cattle on holding
+        name: copy('LRS-1533'),
         path: holdingPath,
         backLinkHref: `/holdings/${cph}`,
-        rangeSuffix: ' results',
+        namesResults: true,
         downloadHref: `${holdingPath}/download`
       }
 }
@@ -128,9 +148,11 @@ function toAnimalRow(animal) {
  */
 function buildTabs({ holdingPath, link, referrerId }) {
   return [
-    { text: 'Holding details', href: link(holdingPath, referrerId) },
+    // LRS-1532 Holding details
+    { text: copy('LRS-1532'), href: link(holdingPath, referrerId) },
     {
-      text: 'Animals on holding',
+      // LRS-1542 Animals on holding
+      text: copy('LRS-1542'),
       href: link(`${holdingPath}/animals`, referrerId),
       active: true
     }
@@ -196,7 +218,7 @@ export const animalsOnHoldingController = {
       listName: list.name,
       summaryText: buildRangeSummary(
         { currentPage, itemsPerPage, totalItems },
-        list.rangeSuffix
+        list.namesResults
       ),
       columns: pageColumns,
       animals: animals.map(toAnimalRow),

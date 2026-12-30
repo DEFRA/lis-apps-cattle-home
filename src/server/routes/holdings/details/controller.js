@@ -2,6 +2,7 @@
 
 import { getMountPath } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
 import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-client.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
 import { buildHoldingHeading } from '../holding-heading.js'
@@ -30,21 +31,25 @@ export const holdingDetailsController = {
     const { link } = request.server.app.listReferrer
 
     return h.view('holdings/details/index', {
+      // LRS-1532 Holding details
       pageTitle: isBackOffice
-        ? `${holdingHeading} - Holding details`
-        : `Holding details - ${holdingHeading}`,
+        ? `${holdingHeading} - ${copy('LRS-1532')}`
+        : `${copy('LRS-1532')} - ${holdingHeading}`,
       isBackOffice,
       holdingHeading,
       backLinkHref: listReferrer?.href,
       holdingRows: buildHoldingRows(holding, {
         isBackOffice,
-        status: holding.active === false ? 'Inactive' : 'Active'
+        // LRS-1560 Inactive
+        // LRS-1506 Active
+        status: holding.active === false ? copy('LRS-1560') : copy('LRS-1506')
       }),
       herdMarksRow: isBackOffice ? buildHerdMarksRow(holding) : null,
       keeper: keeper ? buildKeeperDetails(keeper) : null,
       tabs: [
         {
-          text: 'Holding details',
+          // LRS-1532 Holding details
+          text: copy('LRS-1532'),
           href: link(
             getMountPath('cattle-home', 'holding', { cph }),
             listReferrer?.id
@@ -52,7 +57,8 @@ export const holdingDetailsController = {
           active: true
         },
         {
-          text: 'Animals on holding',
+          // LRS-1542 Animals on holding
+          text: copy('LRS-1542'),
           href: link(
             `${getMountPath('cattle-home', 'holding', { cph })}/animals`,
             listReferrer?.id

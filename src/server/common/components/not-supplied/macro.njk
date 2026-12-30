@@ -1,3 +1,4 @@
-{% macro notSupplied(text = "Not supplied") -%}
+{# LRS-1500 Not supplied #}
+{% macro notSupplied(text = copy('LRS-1500')) -%}
   <strong class="govuk-tag govuk-tag--red">{{ text }}</strong>
 {%- endmacro %}

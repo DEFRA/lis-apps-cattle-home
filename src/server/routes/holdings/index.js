@@ -7,6 +7,7 @@ import {
   refusePermission
 } from '@defra/lis-hubs-infra-access/authorization'
 
+import { copy } from '#server/copy/index.js'
 import { holdingDetailsController } from './details/controller.js'
 import { animalsOnHoldingController } from './animals/controller.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
@@ -72,7 +73,9 @@ export const holdings = {
       server.route([
         ...withErrorContext(
           (request) =>
-            isFromBackOffice(request) ? 'Holding details' : 'Cattle on holding',
+            isFromBackOffice(request)
+              ? copy('LRS-1532') // LRS-1532 Holding details
+              : copy('LRS-1533'), // LRS-1533 Cattle on holding
           [
             {
               method: 'GET',
@@ -85,7 +88,8 @@ export const holdings = {
             }
           ]
         ),
-        ...withErrorContext('Cattle on this holding', [
+        // LRS-1534 Cattle on this holding
+        ...withErrorContext(copy('LRS-1534'), [
           {
             method: 'GET',
             path: '/holdings/{cph*3}/cattle/animals',
