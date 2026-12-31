@@ -19,10 +19,10 @@
   <div class="govuk-grid-row">
     <div class="{{ 'govuk-grid-column-three-quarters' if isBackOffice else 'govuk-grid-column-full' }}">
       {% if isBackOffice %}
-        <span class="govuk-caption-l">Registered animal</span>
+        <span class="govuk-caption-l">{{ copy('cattle.home.title.registeredAnimal') }}</span>
         <h1 class="govuk-heading-l">{{ formattedEarTag }}</h1>
 
-        <h2 class="govuk-heading-m">Animal details</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.animalDetails') }}</h2>
       {% else %}
         <h1 class="govuk-heading-l">{{ formattedEarTag }}</h1>
 
@@ -31,7 +31,7 @@
           items: subNavigationItems
         }) }}
 
-        <h2 class="govuk-heading-m">Cattle details</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.cattleDetails') }}</h2>
       {% endif %}
 
       {#- no age for a missing, unparseable or future date of birth -#}
@@ -79,7 +79,7 @@
         rows: animalRows
       }) }}
 
-      <h2 class="govuk-heading-m">Dam details</h2>
+      <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.damDetails') }}</h2>
 
       {#- A dam on the same holding links to its record in the back office -#}
       {%- macro damTagValue(tag, href) -%}
@@ -111,7 +111,7 @@
         rows: damRows
       }) }}
 
-      <h2 class="govuk-heading-m">Sire details</h2>
+      <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.sireDetails') }}</h2>
 
       {% if cattle.sire.hasDetails %}
         {{ govukSummaryList({
@@ -127,11 +127,11 @@
           ]
         }) }}
       {% else %}
-        <p class="govuk-body">{{ "No sire details are recorded." if isBackOffice else "No sire details recorded." }}</p>
+        <p class="govuk-body">{{ copy('cattle.home.body.noSireBackOffice') if isBackOffice else copy('cattle.home.body.noSire') }}</p>
       {% endif %}
 
       {% if currentLocation %}
-        <h2 class="govuk-heading-m">Current location</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.currentLocation') }}</h2>
 
         {%- set addressHtml -%}
           {%- for line in currentLocation.addressLines -%}

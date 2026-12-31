@@ -16,11 +16,11 @@
 {% endblock %}
 
 {% block content %}
-  {% set insetText = "Changes may take up to 24 hours to move from ‘In progress’ to ‘Cattle on holding’ and to flag any cattle with errors." %}
+  {% set insetText = copy('cattle.home.inset.changesDelay') %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-full">
       {% if isBackOffice %}
-        <span class="govuk-caption-l">Holding</span>
+        <span class="govuk-caption-l">{{ copy('cattle.home.heading.holdingCaption') }}</span>
         <h1 class="govuk-heading-l">{{ holdingHeading }}</h1>
       {% else %}
         <h1 class="govuk-heading-l">{{ listName }}</h1>
@@ -35,13 +35,15 @@
 
       {% if not search and totalItems == 0 %}
         {% if isBackOffice %}
-          <p class="govuk-body">There are no animals currently registered on your holding.</p>
+          <p class="govuk-body">{{ copy('cattle.home.body.noAnimals') }}</p>
         {% else %}
           <div class="govuk-inset-text">{{ insetText }}</div>
-          <p class="govuk-body">There are no cattle currently registered on your holding.</p>
+          <p class="govuk-body">{{ copy('cattle.home.body.noCattle') }}</p>
         {% endif %}
         <p class="govuk-body">
-          If you believe this is incorrect, contact the <a class="govuk-link" href="https://www.gov.uk/government/organisations/british-cattle-movement-service#:~:text=guidance%20and%20regulation-,Contact%20BCMS,-British%20Cattle%20Movement">British Cattle Movement Service (BCMS)</a>.
+          {{ copy('cattle.home.body.contactBcms', {
+            bcmsHref: "https://www.gov.uk/government/organisations/british-cattle-movement-service#:~:text=guidance%20and%20regulation-,Contact%20BCMS,-British%20Cattle%20Movement"
+          }) }}
         </p>
         {% if downloadHref %}
           {{ govukButton({
@@ -54,8 +56,8 @@
         <div class="govuk-grid-row">
           <div class="govuk-grid-column-two-thirds">
             {{ searchForm({
-              label: "Search animals on holding" if isBackOffice else "Search cattle on your holding",
-              hint: "You can use all or part of the animal ear tag number, or search by sex or breed." if isBackOffice else "Use all or part of the animal ear tag number, for example the last 3 digits, or search by sex or breed.",
+              label: copy('cattle.home.label.searchBackOffice') if isBackOffice else copy('cattle.home.label.search'),
+              hint: copy('cattle.home.hint.searchBackOffice') if isBackOffice else copy('cattle.home.hint.search'),
               value: search,
               hiddenFields: [{ name: "referrer", value: referrerId }] if referrerId else undefined
             }) }}
@@ -69,9 +71,9 @@
         {% if search or isBackOffice %}
           <p class="govuk-body govuk-!-text-break-word">
             {%- if search -%}
-              {{ totalItems }} registered cattle record{{ "s match" if totalItems != 1 else " matches" }} <strong>‘{{ search }}’</strong>
+              {{ copy('cattle.home.body.searchMatches', { count: totalItems, search: search }) }}
             {%- else -%}
-              {{ totalItems }} registered cattle
+              {{ copy('cattle.home.body.registeredCattle', { count: totalItems }) }}
             {%- endif -%}
           </p>
         {% endif %}

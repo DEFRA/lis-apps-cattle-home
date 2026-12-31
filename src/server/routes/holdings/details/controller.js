@@ -2,6 +2,7 @@
 
 import { getMountPath } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
 import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-client.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
 import { buildHoldingHeading } from '../holding-heading.js'
@@ -31,8 +32,8 @@ export const holdingDetailsController = {
 
     return h.view('holdings/details/index', {
       pageTitle: isBackOffice
-        ? `${holdingHeading} - Holding details`
-        : `Holding details - ${holdingHeading}`,
+        ? `${holdingHeading} - ${copy('cattle.home.title.holdingDetails')}`
+        : `${copy('cattle.home.title.holdingDetails')} - ${holdingHeading}`,
       isBackOffice,
       holdingHeading,
       backLinkHref: listReferrer?.href,

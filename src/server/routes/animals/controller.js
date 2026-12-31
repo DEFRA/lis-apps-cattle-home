@@ -5,6 +5,7 @@ import { getMountPath } from '@defra/lis-hubs-infra-registry'
 import { statusCodes } from '@defra/lis-infra-ui-services/status-codes'
 import { formatEarTag } from '@defra/lis-infra-ui-services/nunjucks/filters'
 
+import { copy } from '#server/copy/index.js'
 import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-client.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
 import { getSameHostReferrerPath } from './referrer.js'
@@ -114,7 +115,7 @@ export const cattleDetailsController = {
 
     return h.view('animals/index', {
       pageTitle: isBackOffice
-        ? `${formattedEarTag} - Registered animal`
+        ? `${formattedEarTag} - ${copy('cattle.home.title.registeredAnimal')}`
         : formattedEarTag,
       formattedEarTag,
       subNavigationItems: isBackOffice

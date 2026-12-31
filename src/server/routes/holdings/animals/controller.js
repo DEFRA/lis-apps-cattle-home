@@ -2,6 +2,7 @@
 
 import { getMountPath } from '@defra/lis-hubs-infra-registry'
 
+import { copy } from '#server/copy/index.js'
 import { buildHoldingHeading } from '../holding-heading.js'
 import * as cattleHomeBe4FeClient from '#server/services/cattle-home-be4fe-client.js'
 import { isFromBackOffice } from '#server/common/helpers/hub.js'
@@ -22,17 +23,21 @@ const backOfficeColumns = [{ text: 'Ear tag', sortKey: 'ear_tag' }].concat(
 
 /**
  * @param {{ currentPage: number, itemsPerPage: number, totalItems: number }} page
- * @param {string} [suffix] wording after the total, e.g. " results"
+ * @param {boolean} [namesResults] whether "results" follows the total
  * @returns {string} the count below the list, e.g. "Showing 1 to 25 of 34"
  */
 export function buildRangeSummary(
   { currentPage, itemsPerPage, totalItems },
-  suffix = ''
+  namesResults = false
 ) {
   const first = (currentPage - 1) * itemsPerPage + 1
   const last = Math.min(currentPage * itemsPerPage, totalItems)
 
-  return `Showing ${first} to ${last} of ${totalItems}${suffix}`
+  const values = { first, last, total: totalItems }
+
+  return namesResults
+    ? copy('cattle.home.body.showingRangeResults', values)
+    : copy('cattle.home.body.showingRange', values)
 }
 
 /**
@@ -50,7 +55,7 @@ export function buildRangeSummary(
  * @param {Array<{ text: string, sortKey: string }>} state.columns
  * @returns {string} e.g. "15 results for 'male' - Animals on holding (page 1 of 2), sorted by age ascending - Oakfield Farm"
  */
-function buildPageTitle({
+export function buildPageTitle({
   holdingHeading,
   listName,
   search,
@@ -61,20 +66,29 @@ function buildPageTitle({
   direction,
   columns: pageColumns
 }) {
-  const resultsNoun = totalItems === 1 ? 'result' : 'results'
   const results = search
-    ? `${totalItems} ${resultsNoun} for '${search}' - `
+    ? `${copy('cattle.home.title.searchResults', { count: totalItems, search })} - `
     : ''
-  const page = totalPages > 1 ? ` (page ${currentPage} of ${totalPages})` : ''
+  const list =
+    totalPages > 1
+      ? copy('cattle.home.title.listPage', {
+          listName,
+          page: currentPage,
+          pages: totalPages
+        })
+      : listName
   const sortColumn = pageColumns.find(
     ({ sortKey }) => sortKey === requestedSort
   )
-  const directionText = direction === 'desc' ? 'descending' : 'ascending'
+  const sortedKey =
+    direction === 'desc'
+      ? 'cattle.home.title.sortedDescending'
+      : 'cattle.home.title.sortedAscending'
   const sorted = sortColumn
-    ? `, sorted by ${sortColumn.text.toLowerCase()} ${directionText}`
+    ? `, ${copy(sortedKey, { column: sortColumn.text.toLowerCase() })}`
     : ''
 
-  return `${results}${listName}${page}${sorted} - ${holdingHeading}`
+  return `${results}${list}${sorted} - ${holdingHeading}`
 }
 
 /**
@@ -85,21 +99,21 @@ function buildPageTitle({
  * @param {string} settings.cph
  * @param {string} settings.holdingPath
  * @param {{ href: string }} [settings.listReferrer]
- * @returns {{ name: string, path: string, backLinkHref?: string, rangeSuffix: string, downloadHref?: string }}
+ * @returns {{ name: string, path: string, backLinkHref?: string, namesResults: boolean, downloadHref?: string }}
  */
 function buildListSettings({ isBackOffice, cph, holdingPath, listReferrer }) {
   return isBackOffice
     ? {
-        name: 'Animals on holding',
+        name: copy('cattle.home.title.animalsOnHolding'),
         path: `${holdingPath}/animals`,
         backLinkHref: listReferrer?.href,
-        rangeSuffix: ''
+        namesResults: false
       }
     : {
-        name: 'Cattle on holding',
+        name: copy('cattle.home.title.cattleOnHolding'),
         path: holdingPath,
         backLinkHref: `/holdings/${cph}`,
-        rangeSuffix: ' results',
+        namesResults: true,
         downloadHref: `${holdingPath}/download`
       }
 }
@@ -196,7 +210,7 @@ export const animalsOnHoldingController = {
       listName: list.name,
       summaryText: buildRangeSummary(
         { currentPage, itemsPerPage, totalItems },
-        list.rangeSuffix
+        list.namesResults
       ),
       columns: pageColumns,
       animals: animals.map(toAnimalRow),

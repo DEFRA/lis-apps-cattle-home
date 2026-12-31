@@ -18,11 +18,11 @@
   <div class="govuk-grid-row">
     <div class="{{ 'govuk-grid-column-two-thirds' if isBackOffice else 'govuk-grid-column-full' }}">
       {% if isBackOffice %}
-        <span class="govuk-caption-l">Holding</span>
+        <span class="govuk-caption-l">{{ copy('cattle.home.heading.holdingCaption') }}</span>
         <h1 class="govuk-heading-l">{{ holdingHeading }}</h1>
       {% else %}
         <span class="govuk-caption-l">{{ holdingHeading }}</span>
-        <h1 class="govuk-heading-l">Holding details</h1>
+        <h1 class="govuk-heading-l">{{ copy('cattle.home.title.holdingDetails') }}</h1>
       {% endif %}
 
       {{ lisSubNavigation({
@@ -54,7 +54,7 @@
       {%- endmacro -%}
 
       {% if isBackOffice %}
-        <h2 class="govuk-heading-m">Holding information</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.holdingInformation') }}</h2>
       {% endif %}
 
       {{ summaryRowsFor(holdingRows) }}
@@ -64,7 +64,7 @@
       {% endif %}
 
       {% if isBackOffice %}
-        <h2 class="govuk-heading-m">Registered keeper details</h2>
+        <h2 class="govuk-heading-m">{{ copy('cattle.home.heading.registeredKeeper') }}</h2>
 
         {% if keeper %}
           {%- set keeperAddressHtml -%}
@@ -100,7 +100,7 @@
             ]
           }) }}
         {% else %}
-          <p class="govuk-body">No registered keeper details are recorded.</p>
+          <p class="govuk-body">{{ copy('cattle.home.body.noRegisteredKeeper') }}</p>
         {% endif %}
       {% endif %}
     </div>
